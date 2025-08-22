@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+  <body>
+    <h1>WebSocket Demo</h1>
+    <input id="msgInput" placeholder="Type a message" />
+    <input id="username" placeholder="Type in your username" />
+    <input id="room" placeholder="Room name (z.B. main)" />
+    <button onclick="joinRoom()">Raum beitreten</button>
+    <button onclick="sendMessage()">Send</button>
+    <ul id="messages"></ul>
+
+    <script>
+      function joinRoom() {
+        const username = document.getElementById("username");
+        const room = document.getElementById("room");
+
+        socket.send(
+          JSON.stringify({
+            type: "join",
+            username: username.value,
+            room: room.value || "main",
+          })
+        );
+      }
+
+      const socket = new WebSocket("ws://localhost:3000/ws");
+
+      socket.onopen = () => console.log("Connected");
+
+      socket.onmessage = (event) => {
+        const li = document.createElement("li");
+        li.textContent = event.data;
+        document.getElementById("messages").appendChild(li);
+      };
+
+      function sendMessage() {
+        const input = document.getElementById("msgInput");
+        const username = document.getElementById("username");
+        const room = document.getElementById("room");
+
+        socket.send(
+          JSON.stringify({
+            type: "message",
+            input: input.value,
+            username: username.value,
+            room: room.value || "main",
+          })
+        );
+        input.value = "";
+      }
+    </script>
+  </body>
+</html>
